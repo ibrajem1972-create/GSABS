@@ -1,0 +1,8 @@
+{
+  "name": "Tarbiya Esselima — Gestion des Absences",
+  "description": "Application de gestion des élèves et suivi quotidien des absences, retards et départs anticipés (classes 1AF à 6AF) pour les enseignants et les parents de l'école Tarbiya Esselima.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

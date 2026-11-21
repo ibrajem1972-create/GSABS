@@ -1,0 +1,306 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true && request.auth.token.email is string && request.auth.token.email.size() >= 3;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email.lower() == 'ibrajem1972@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isTeacher() {
+      return isVerified() && exists(/databases/$(database)/documents/teachers/$(request.auth.uid));
+    }
+
+    function isStaff() {
+      return isAdmin() || isTeacher();
+    }
+
+    function isValidClasse(c) {
+      return c in ['1AF', '2AF', '3AF', '4AF', '5AF', '6AF'];
+    }
+
+    function isValidClassArray(arr) {
+      return arr is list && arr.size() <= 6 && (arr.size() == 0 || (arr[0] is string && isValidClasse(arr[0])));
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 150
+        && data.email == data.email.lower()
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMarker(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 150
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTeacherProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'assignedClasses', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'assignedClasses', 'addedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 150
+        && isValidClassArray(data.assignedClasses)
+        && isValidId(data.addedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTeacherRequest(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'note', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'note', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 150
+        && data.note is string && data.note.size() <= 300
+        && data.status in ['en_attente', 'approuve', 'refuse']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEleve(data) {
+      return data.keys().hasAll(['nom', 'prenom', 'classe', 'matricule', 'parentNom', 'parentEmail', 'parentTelephone', 'statut', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['nom', 'prenom', 'classe', 'matricule', 'parentNom', 'parentEmail', 'parentTelephone', 'statut', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.nom is string && data.nom.size() >= 1 && data.nom.size() <= 80
+        && data.prenom is string && data.prenom.size() >= 1 && data.prenom.size() <= 80
+        && data.classe is string && isValidClasse(data.classe)
+        && data.matricule is string && data.matricule.size() >= 1 && data.matricule.size() <= 32
+        && data.parentNom is string && data.parentNom.size() <= 100
+        && data.parentEmail is string && data.parentEmail.size() <= 150 && data.parentEmail == data.parentEmail.lower()
+        && data.parentTelephone is string && data.parentTelephone.size() <= 30
+        && data.statut in ['actif', 'archive']
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSuivi(data) {
+      return data.keys().hasAll([
+          'eleveId', 'eleveNom', 'elevePrenom', 'classe', 'parentEmail',
+          'date', 'type', 'heureEvenement', 'dureeMinutes', 'motif',
+          'justifie', 'justificationParent', 'statutJustification',
+          'enregistreParUid', 'enregistreParNom', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'eleveId', 'eleveNom', 'elevePrenom', 'classe', 'parentEmail',
+          'date', 'type', 'heureEvenement', 'dureeMinutes', 'motif',
+          'justifie', 'justificationParent', 'statutJustification',
+          'enregistreParUid', 'enregistreParNom', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.eleveId)
+        && data.eleveNom is string && data.eleveNom.size() >= 1 && data.eleveNom.size() <= 80
+        && data.elevePrenom is string && data.elevePrenom.size() >= 1 && data.elevePrenom.size() <= 80
+        && data.classe is string && isValidClasse(data.classe)
+        && data.parentEmail is string && data.parentEmail.size() <= 150 && data.parentEmail == data.parentEmail.lower()
+        && data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.type in ['present', 'absent', 'retard', 'depart_anticipe']
+        && data.heureEvenement is string && data.heureEvenement.size() <= 10
+        && data.dureeMinutes is number && data.dureeMinutes >= 0 && data.dureeMinutes <= 600
+        && data.motif is string && data.motif.size() <= 500
+        && data.justifie is bool
+        && data.justificationParent is string && data.justificationParent.size() <= 500
+        && data.statutJustification in ['non_soumis', 'en_attente', 'valide', 'refuse']
+        && isValidId(data.enregistreParUid)
+        && data.enregistreParNom is string && data.enregistreParNom.size() >= 1 && data.enregistreParNom.size() <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().email == request.auth.token.email.lower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId)
+        && isAdmin()
+        && isValidAdminMarker(incoming())
+        && incoming().uid == adminId
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isAdmin() && adminId != request.auth.uid;
+    }
+
+    match /teachers/{teacherId} {
+      allow get: if isValidId(teacherId) && (isOwner(teacherId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(teacherId)
+        && isAdmin()
+        && isValidTeacherProfile(incoming())
+        && incoming().uid == teacherId
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(teacherId)
+        && isAdmin()
+        && isValidTeacherProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().addedBy == existing().addedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'assignedClasses', 'updatedAt']);
+      allow delete: if isValidId(teacherId) && isAdmin();
+    }
+
+    match /teacher_requests/{requestId} {
+      allow get: if isValidId(requestId) && (isOwner(requestId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId)
+        && isVerified()
+        && isOwner(requestId)
+        && isValidTeacherRequest(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email.lower()
+        && incoming().status == 'en_attente'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidTeacherRequest(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(requestId) && (isOwner(requestId) || isAdmin());
+    }
+
+    match /eleves/{eleveId} {
+      allow get: if isValidId(eleveId) && isVerified() && (
+        isStaff() || (existing().parentEmail.size() > 0 && existing().parentEmail == request.auth.token.email.lower())
+      );
+      allow list: if isVerified() && (
+        isBootstrappedAdmin()
+        || (existing().parentEmail.size() > 0 && existing().parentEmail == request.auth.token.email.lower())
+        || isStaff()
+      );
+      allow create: if isValidId(eleveId)
+        && isStaff()
+        && isValidEleve(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(eleveId)
+        && isStaff()
+        && isValidEleve(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nom', 'prenom', 'classe', 'matricule',
+          'parentNom', 'parentEmail', 'parentTelephone',
+          'statut', 'updatedAt'
+        ]);
+      allow delete: if isValidId(eleveId) && isStaff();
+    }
+
+    match /suivis/{suiviId} {
+      allow get: if isValidId(suiviId) && isVerified() && (
+        isStaff() || (existing().parentEmail.size() > 0 && existing().parentEmail == request.auth.token.email.lower())
+      );
+      allow list: if isVerified() && (
+        isBootstrappedAdmin()
+        || (existing().parentEmail.size() > 0 && existing().parentEmail == request.auth.token.email.lower())
+        || isStaff()
+      );
+      allow create: if isValidId(suiviId)
+        && isStaff()
+        && isValidSuivi(incoming())
+        && incoming().enregistreParUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/eleves/$(incoming().eleveId));
+      allow update: if isValidId(suiviId)
+        && isVerified()
+        && isValidSuivi(incoming())
+        && incoming().eleveId == existing().eleveId
+        && incoming().date == existing().date
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isStaff() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'eleveNom', 'elevePrenom', 'classe', 'parentEmail',
+            'type', 'heureEvenement', 'dureeMinutes', 'motif',
+            'justifie', 'statutJustification', 'enregistreParUid', 'enregistreParNom', 'updatedAt'
+          ]) && incoming().enregistreParUid == request.auth.uid)
+          ||
+          (existing().parentEmail.size() > 0
+            && existing().parentEmail == request.auth.token.email.lower()
+            && existing().statutJustification != 'valide'
+            && incoming().statutJustification == 'en_attente'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'justificationParent', 'statutJustification', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(suiviId) && isStaff();
+    }
+  }
+}

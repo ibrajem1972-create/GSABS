@@ -1,0 +1,339 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil utilisateur authentifié (enseignant, administrateur ou parent) avec isolation des données personnelles.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Identifiant Firebase Auth de l'utilisateur."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Nom complet affiché."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150,
+          "description": "Adresse email Google vérifiée."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date de création serveur."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date de mise à jour serveur."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Marqueur de privilège administrateur attribué par la direction.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt"]
+    },
+    "TeacherProfile": {
+      "title": "TeacherProfile",
+      "description": "Compte enseignant validé par la direction avec ses classes assignées.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "assignedClasses": {
+          "type": "array",
+          "description": "Liste des classes assignées (max 6)."
+        },
+        "addedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "assignedClasses", "addedBy", "createdAt", "updatedAt"]
+    },
+    "TeacherRequest": {
+      "title": "TeacherRequest",
+      "description": "Demande d'habilitation enseignant soumise par un utilisateur authentifié.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["en_attente", "approuve", "refuse"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "note", "status", "createdAt", "updatedAt"]
+    },
+    "Eleve": {
+      "title": "Eleve",
+      "description": "Fiche élève de l'école Tarbiya Esselima (Nom, Prénom, Classe 1AF-6AF et coordonnées parent).",
+      "type": "object",
+      "properties": {
+        "nom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "prenom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "classe": {
+          "type": "string",
+          "enum": ["1AF", "2AF", "3AF", "4AF", "5AF", "6AF"]
+        },
+        "matricule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "parentNom": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "parentEmail": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "parentTelephone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "statut": {
+          "type": "string",
+          "enum": ["actif", "archive"]
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "nom",
+        "prenom",
+        "classe",
+        "matricule",
+        "parentNom",
+        "parentEmail",
+        "parentTelephone",
+        "statut",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Suivi": {
+      "title": "Suivi",
+      "description": "Enregistrement quotidien d'absence, de retard ou de départ anticipé pour un élève.",
+      "type": "object",
+      "properties": {
+        "eleveId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "eleveNom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "elevePrenom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "classe": {
+          "type": "string",
+          "enum": ["1AF", "2AF", "3AF", "4AF", "5AF", "6AF"]
+        },
+        "parentEmail": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "type": {
+          "type": "string",
+          "enum": ["present", "absent", "retard", "depart_anticipe"]
+        },
+        "heureEvenement": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "dureeMinutes": {
+          "type": "number"
+        },
+        "motif": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "justifie": {
+          "type": "boolean"
+        },
+        "justificationParent": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "statutJustification": {
+          "type": "string",
+          "enum": ["non_soumis", "en_attente", "valide", "refuse"]
+        },
+        "enregistreParUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "enregistreParNom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "eleveId",
+        "eleveNom",
+        "elevePrenom",
+        "classe",
+        "parentEmail",
+        "date",
+        "type",
+        "heureEvenement",
+        "dureeMinutes",
+        "motif",
+        "justifie",
+        "justificationParent",
+        "statutJustification",
+        "enregistreParUid",
+        "enregistreParNom",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profils utilisateurs isolés par propriétaire ou administrateur."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Liste des administrateurs de l'école."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/TeacherProfile" },
+      "description": "Enseignants habilités par l'administration."
+    },
+    "/teacher_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/TeacherRequest" },
+      "description": "Demandes d'accès enseignant soumises pour validation."
+    },
+    "/eleves/{eleveId}": {
+      "schema": { "$ref": "#/entities/Eleve" },
+      "description": "Registre des élèves de l'école Tarbiya Esselima (classes 1AF à 6AF)."
+    },
+    "/suivis/{suiviId}": {
+      "schema": { "$ref": "#/entities/Suivi" },
+      "description": "Suivi quotidien des absences, retards et départs anticipés."
+    }
+  }
+}
