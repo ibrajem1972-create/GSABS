@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  BarChart3,
   BookOpen,
   CalendarCheck,
   Clock,
@@ -19,6 +20,7 @@ import { StudentsRegistryView } from './components/StudentsRegistryView';
 import { HistoryJustificationsView } from './components/HistoryJustificationsView';
 import { StaffManagementView } from './components/StaffManagementView';
 import { ParentPortalView } from './components/ParentPortalView';
+import { ReportsView } from './components/ReportsView';
 import { EleveModal } from './components/EleveModal';
 import { SuiviDetailModal } from './components/SuiviDetailModal';
 import {
@@ -46,6 +48,7 @@ type TabKey =
   | 'suivi_quotidien'
   | 'eleves'
   | 'historique'
+  | 'rapports'
   | 'equipe'
   | 'espace_parent';
 
@@ -77,6 +80,7 @@ function WorkspaceApp() {
   const [suiviModalState, setSuiviModalState] = useState<{
     isOpen: boolean;
     eleve: Eleve | null;
+    date?: string;
     type: TypeSuivi;
     existingSuivi?: Suivi;
     allowSeparateDoc?: boolean;
@@ -247,7 +251,7 @@ function WorkspaceApp() {
     setSeeding(true);
     try {
       const count = await seedSampleStudents(user.uid, user.email || '');
-      notify(`${count} élèves d'exemple ajoutés (1AF à 6AF).`);
+      notify(`${count} élèves d'exemple ajoutés (1AF–6AF, 1AS–4AS, 5D).`);
     } finally {
       setSeeding(false);
     }
@@ -275,6 +279,12 @@ function WorkspaceApp() {
       key: 'historique',
       label: 'Justifications & historique',
       icon: Clock,
+      visible: isStaff,
+    },
+    {
+      key: 'rapports',
+      label: 'Rapports par classe & élève',
+      icon: BarChart3,
       visible: isStaff,
     },
     {
@@ -534,8 +544,40 @@ function WorkspaceApp() {
             <HistoryJustificationsView
               suivis={suivis}
               loading={dataLoading}
+              onEditSuivi={(suivi) => {
+                const matchedEleve = eleves.find(
+                  (el) => el.id === suivi.eleveId
+                ) || {
+                  id: suivi.eleveId,
+                  nom: suivi.eleveNom,
+                  prenom: suivi.elevePrenom,
+                  classe: suivi.classe,
+                  matricule: '',
+                  parentNom: '',
+                  parentEmail: suivi.parentEmail,
+                  parentTelephone: '',
+                  statut: 'actif',
+                  createdBy: suivi.enregistreParUid,
+                };
+                setSuiviModalState({
+                  isOpen: true,
+                  eleve: matchedEleve,
+                  date: suivi.date,
+                  type: suivi.type,
+                  existingSuivi: suivi,
+                  allowSeparateDoc: false,
+                });
+              }}
               onReviewJustification={handleReviewJustification}
               onDeleteSuivi={handleDeleteSuivi}
+            />
+          )}
+
+          {activeTab === 'rapports' && isStaff && (
+            <ReportsView
+              eleves={eleves}
+              suivis={suivis}
+              loading={dataLoading}
             />
           )}
 
@@ -575,7 +617,7 @@ function WorkspaceApp() {
           setSuiviModalState((prev) => ({ ...prev, isOpen: false }))
         }
         eleve={suiviModalState.eleve}
-        date={selectedDate}
+        date={suiviModalState.date || selectedDate}
         initialType={suiviModalState.type}
         existingSuivi={suiviModalState.existingSuivi}
         allowSeparateDoc={suiviModalState.allowSeparateDoc}

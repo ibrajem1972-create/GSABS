@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Clock,
   LogOut,
+  Pencil,
   Plus,
   Search,
   UserPlus,
@@ -281,9 +282,9 @@ export function DailyAttendanceView({
         </div>
 
         {/* Class Segmented Control + Search */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-slate-200">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-4 border-t border-slate-200">
           <div
-            className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto"
+            className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg"
             role="tablist"
             aria-label="Filtrer par classe"
           >
@@ -424,7 +425,8 @@ export function DailyAttendanceView({
             </h2>
             <p className="text-sm text-slate-600 mt-2 mb-6">
               Commencez par enregistrer les élèves de l'école Tarbiya Esselima
-              (classes 6AF à 1AF) pour effectuer l'appel et le suivi quotidien.
+              (classes 1AF à 6AF, 1AS à 4AS et 5D) pour effectuer l'appel et le
+              suivi quotidien.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
@@ -444,7 +446,7 @@ export function DailyAttendanceView({
                 >
                   {seeding
                     ? 'Initialisation...'
-                    : 'Charger 12 élèves d’exemple (1AF–6AF)'}
+                    : 'Charger des élèves d’exemple (1AF–5D)'}
                 </button>
               )}
             </div>
@@ -513,19 +515,39 @@ export function DailyAttendanceView({
                         {records.length === 0 ? (
                           <span className="text-slate-400">—</span>
                         ) : (
-                          <div className="space-y-1">
+                          <div className="space-y-1.5">
                             {records.map((r) => (
-                              <div key={r.id}>
-                                {r.motif ? (
-                                  <span>{r.motif}</span>
-                                ) : r.justificationParent ? (
-                                  <span className="text-slate-700">
-                                    Parent : {r.justificationParent}
-                                  </span>
-                                ) : (
-                                  <span className="text-slate-400">
-                                    Sans observation
-                                  </span>
+                              <div key={r.id} className="space-y-1">
+                                <div>
+                                  {r.motif ? (
+                                    <span className="text-slate-800">{r.motif}</span>
+                                  ) : r.justificationParent ? (
+                                    <span className="text-slate-700">
+                                      Parent : {r.justificationParent}
+                                    </span>
+                                  ) : (
+                                    <span className="text-slate-400">
+                                      {r.type === 'present'
+                                        ? '—'
+                                        : 'Sans observation'}
+                                    </span>
+                                  )}
+                                </div>
+                                {r.type !== 'present' && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onOpenDetailModal(eleve, r.type, r)
+                                    }
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-800 hover:text-emerald-950 hover:underline cursor-pointer"
+                                  >
+                                    <Pencil className="w-3 h-3 shrink-0" />
+                                    <span>
+                                      {r.motif || r.justifie
+                                        ? 'Modifier obs. / justif.'
+                                        : 'Choisir / saisir obs. & justif.'}
+                                    </span>
+                                  </button>
                                 )}
                               </div>
                             ))}
@@ -553,8 +575,17 @@ export function DailyAttendanceView({
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() =>
-                              handleQuickAction(eleve, 'absent', primary)
+                            onClick={() => {
+                              if (primary?.type === 'absent') {
+                                onOpenDetailModal(eleve, 'absent', primary);
+                              } else {
+                                handleQuickAction(eleve, 'absent', primary);
+                              }
+                            }}
+                            title={
+                              primary?.type === 'absent'
+                                ? 'Saisir ou modifier observation et justificatif'
+                                : 'Marquer absent'
                             }
                             className={`px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
                               primary?.type === 'absent'

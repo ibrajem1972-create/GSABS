@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Download,
+  Pencil,
   Search,
   Trash2,
   XCircle,
@@ -17,6 +18,7 @@ import {
 interface HistoryJustificationsViewProps {
   suivis: Suivi[];
   loading: boolean;
+  onEditSuivi: (suivi: Suivi) => void;
   onReviewJustification: (
     suiviId: string,
     decision: 'valide' | 'refuse'
@@ -41,6 +43,7 @@ const JUSTIF_LABEL: Record<StatutJustification, string> = {
 export function HistoryJustificationsView({
   suivis,
   loading,
+  onEditSuivi,
   onReviewJustification,
   onDeleteSuivi,
 }: HistoryJustificationsViewProps) {
@@ -337,6 +340,16 @@ export function HistoryJustificationsView({
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={busyId === s.id}
+                          onClick={() => onEditSuivi(s)}
+                          title="Saisir ou modifier observation et justificatif"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-md transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Obs. / Justif.
+                        </button>
                         {s.statutJustification !== 'valide' && (
                           <button
                             type="button"

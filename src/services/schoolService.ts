@@ -524,7 +524,7 @@ export async function approveTeacherRequest(
       uid: request.uid,
       displayName: request.displayName,
       email: sanitizeEmail(request.email),
-      assignedClasses: assignedClasses.slice(0, 6),
+      assignedClasses: assignedClasses.slice(0, 11),
       addedBy: adminUid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -567,7 +567,7 @@ export async function updateTeacherClasses(
     await updateDoc(doc(db, 'teachers', teacherUid), {
       displayName: teacher.displayName,
       email: sanitizeEmail(teacher.email),
-      assignedClasses: assignedClasses.slice(0, 6),
+      assignedClasses: assignedClasses.slice(0, 11),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -607,6 +607,11 @@ export async function seedSampleStudents(
     { nom: 'IDRISSI', prenom: 'Rayan', classe: '2AF', parentNom: 'Samira Idrissi', parentEmail: 'parent.idrissi@exemple.com', parentTelephone: '06 11 22 33 44' },
     { nom: 'LAHLOU', prenom: 'Malak', classe: '1AF', parentNom: 'Youssef Lahlou', parentEmail: 'parent.lahlou@exemple.com', parentTelephone: '06 22 33 44 55' },
     { nom: 'ZIANI', prenom: 'Ilyas', classe: '1AF', parentNom: 'Fatima Ziani', parentEmail: 'parent.ziani@exemple.com', parentTelephone: '06 33 44 55 66' },
+    { nom: 'MOULAY', prenom: 'Salma', classe: '1AS', parentNom: 'Driss Moulay', parentEmail: 'parent.moulay@exemple.com', parentTelephone: '06 44 55 66 77' },
+    { nom: 'BARAKAT', prenom: 'Yassine', classe: '2AS', parentNom: 'Khadija Barakat', parentEmail: 'parent.barakat@exemple.com', parentTelephone: '06 55 66 77 88' },
+    { nom: 'NACIRI', prenom: 'Hajar', classe: '3AS', parentNom: 'Mohamed Naciri', parentEmail: 'parent.naciri@exemple.com', parentTelephone: '06 66 77 88 99' },
+    { nom: 'FILALI', prenom: 'Mehdi', classe: '4AS', parentNom: 'Amina Filali', parentEmail: 'parent.filali@exemple.com', parentTelephone: '06 77 88 99 00' },
+    { nom: 'OUAZZANI', prenom: 'Meriem', classe: '5D', parentNom: 'Kamal Ouazzani', parentEmail: 'parent.ouazzani@exemple.com', parentTelephone: '06 88 99 00 11' },
   ];
 
   try {

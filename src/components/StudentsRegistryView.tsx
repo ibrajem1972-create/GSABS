@@ -126,7 +126,7 @@ export function StudentsRegistryView({
             </h1>
             <p className="text-sm text-slate-500 mt-0.5 tabular-nums">
               {filtered.length} élève{filtered.length > 1 ? 's' : ''} affiché
-              {filtered.length > 1 ? 's' : ''} · Classes 1AF à 6AF
+              {filtered.length > 1 ? 's' : ''} · Classes 1AF–6AF, 1AS–4AS et 5D
             </p>
           </div>
 
@@ -152,7 +152,7 @@ export function StudentsRegistryView({
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-4 border-t border-slate-200">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
             {(['Toutes', ...CLASSES_LIST] as const).map((cls) => (
               <button
                 key={cls}
@@ -214,8 +214,9 @@ export function StudentsRegistryView({
               Base des élèves vide
             </h2>
             <p className="text-sm text-slate-600 mt-2 mb-6">
-              Enregistrez le premier élève (Nom, Prénom, Classe 1AF à 6AF) et
-              associez l'adresse Google de ses parents pour activer le suivi.
+              Enregistrez le premier élève (Nom, Prénom, classes 1AF à 6AF, 1AS à
+              4AS ou 5D) et associez l'adresse Google de ses parents pour
+              activer le suivi.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
@@ -235,7 +236,7 @@ export function StudentsRegistryView({
                 >
                   {seeding
                     ? 'Initialisation...'
-                    : 'Charger 12 élèves d’exemple (1AF–6AF)'}
+                    : 'Charger des élèves d’exemple (1AF–5D)'}
                 </button>
               )}
             </div>

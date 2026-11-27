@@ -13,6 +13,7 @@ import { User } from 'firebase/auth';
 import {
   BLUEPRINT_LIMITS,
   Eleve,
+  JUSTIFICATIFS_PRESETS,
   StatutJustification,
   Suivi,
   TeacherRequest,
@@ -498,20 +499,46 @@ export function ParentPortalView({
 
             <form onSubmit={handleSubmitJustif} className="p-6 space-y-4">
               <div>
+                <span className="block text-sm font-medium text-slate-700 mb-2">
+                  Justificatifs possibles
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {JUSTIFICATIFS_PRESETS.map((preset) => {
+                    const active = justifText === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setJustifText(preset)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer text-left ${
+                          active
+                            ? 'bg-emerald-800 text-white border-emerald-800'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {active && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        <span>{preset}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
                 <label
                   htmlFor="parent-justif-input"
                   className="block text-sm font-medium text-slate-700 mb-1.5"
                 >
-                  Motif communiqué à l'école
+                  Motif communiqué à l'école (ou saisie libre)
                 </label>
                 <textarea
                   id="parent-justif-input"
                   required
-                  rows={4}
+                  rows={3}
                   maxLength={BLUEPRINT_LIMITS.MOTIF_MAX}
                   value={justifText}
                   onChange={(e) => setJustifText(e.target.value)}
-                  placeholder="Ex. Rendez-vous médical ce matin, justificatif remis à l'accueil..."
+                  placeholder="Sélectionnez un justificatif ci-dessus ou saisissez votre motif..."
                   className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
                 />
               </div>

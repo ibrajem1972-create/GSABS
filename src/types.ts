@@ -1,8 +1,31 @@
 import { Timestamp } from 'firebase/firestore';
 
-export type ClasseCode = '6AF' | '5AF' | '4AF' | '3AF' | '2AF' | '1AF';
+export type ClasseCode =
+  | '6AF'
+  | '5AF'
+  | '4AF'
+  | '3AF'
+  | '2AF'
+  | '1AF'
+  | '1AS'
+  | '2AS'
+  | '3AS'
+  | '4AS'
+  | '5D';
 
-export const CLASSES_LIST: ClasseCode[] = ['6AF', '5AF', '4AF', '3AF', '2AF', '1AF'];
+export const CLASSES_LIST: ClasseCode[] = [
+  '6AF',
+  '5AF',
+  '4AF',
+  '3AF',
+  '2AF',
+  '1AF',
+  '1AS',
+  '2AS',
+  '3AS',
+  '4AS',
+  '5D',
+];
 
 export type StatutEleve = 'actif' | 'archive';
 
@@ -15,6 +38,40 @@ export type RequestStatus = 'en_attente' | 'approuve' | 'refuse';
 export type UserRole = 'admin' | 'teacher' | 'parent';
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'ibrajem1972@gmail.com';
+
+export const OBSERVATIONS_ABSENCE_PRESETS: readonly string[] = [
+  'Absence non signalée (à vérifier)',
+  'Maladie signalée par les parents',
+  'Rendez-vous médical',
+  'Motif familial',
+  'Appel téléphonique des parents',
+  'Problème de transport / intempéries',
+  'Convocation / démarche administrative',
+  'Dispense exceptionnelle (direction)',
+] as const;
+
+export const OBSERVATIONS_RETARD_PRESETS: readonly string[] = [
+  'Transport / embouteillage',
+  'Réveil tardif',
+  'Rendez-vous médical matinal',
+  'Motif familial',
+] as const;
+
+export const OBSERVATIONS_DEPART_PRESETS: readonly string[] = [
+  'Rendez-vous médical',
+  'Récupéré par le parent / tuteur',
+  'Malaise en classe',
+  'Urgence familiale',
+] as const;
+
+export const JUSTIFICATIFS_PRESETS: readonly string[] = [
+  'Certificat médical',
+  'Ordonnance / attestation médicale',
+  'Motif familial justifié par les parents',
+  'Mot écrit / carnet de correspondance',
+  'Convocation / pièce administrative',
+  'Accord de la direction',
+] as const;
 
 export const BLUEPRINT_LIMITS = {
   UID_MAX: 128,

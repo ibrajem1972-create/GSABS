@@ -65,7 +65,7 @@ export function LandingPortal({ onSignIn, authError }: LandingPortalProps) {
               href="#classes"
               className="hover:text-emerald-900 transition-colors whitespace-nowrap shrink-0"
             >
-              Classes 1AF–6AF
+              Classes 1AF–6AF · 1AS–4AS · 5D
             </a>
           </nav>
 
@@ -91,16 +91,15 @@ export function LandingPortal({ onSignIn, authError }: LandingPortalProps) {
         >
           <div className="lg:col-span-7 flex flex-col justify-center">
             <p className="text-sm font-medium text-emerald-800 mb-3">
-              École Tarbiya Esselima · Année Fondamentale
+              École Tarbiya Esselima · Fondamental & Secondaire
             </p>
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-slate-900 leading-[1.15] text-balance mb-5">
               Suivi quotidien des absences, retards et départs anticipés
             </h1>
             <p className="text-base text-slate-600 leading-relaxed max-w-2xl mb-8">
-              Registre scolaire unifié pour les classes de 6AF à 1AF. Les
-              enseignants enregistrent les présences et incidents en quelques
-              secondes, tandis que les parents consultent l'assiduité de leurs
-              enfants et transmettent leurs justificatifs en temps réel.
+              Registre scolaire unifié pour les classes 1AF à 6AF, 1AS à 4AS et
+              5D. Les enseignants enregistrent les présences et incidents en
+              quelques secondes, avec rapports détaillés par classe et par élève.
             </p>
 
             {authError && (
@@ -131,10 +130,10 @@ export function LandingPortal({ onSignIn, authError }: LandingPortalProps) {
             <div className="mt-10 pt-8 border-t border-slate-200 grid grid-cols-3 gap-6 max-w-xl">
               <div>
                 <div className="font-mono tabular-nums text-2xl font-semibold text-slate-900">
-                  6 classes
+                  11 classes
                 </div>
                 <div className="text-xs text-slate-500 mt-1">
-                  De la 1AF à la 6AF
+                  1AF–6AF, 1AS–4AS et 5D
                 </div>
               </div>
               <div>
@@ -189,7 +188,7 @@ export function LandingPortal({ onSignIn, authError }: LandingPortalProps) {
                       Appel journalier par classe
                     </span>
                     <span className="font-mono tabular-nums text-xs text-slate-500">
-                      1AF – 6AF
+                      1AF–6AF · 1AS–5D
                     </span>
                   </li>
                   <li className="flex items-center justify-between">
@@ -233,10 +232,9 @@ export function LandingPortal({ onSignIn, authError }: LandingPortalProps) {
                 Enregistrement des élèves et appel en un clic
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed mb-5">
-                Créez et tenez à jour la base des élèves (Nom, Prénom, Classe
-                6AF à 1AF, coordonnées du parent). Effectuez le suivi quotidien
-                avec saisie immédiate de l'heure d'arrivée ou de départ et
-                validez les justificatifs reçus.
+                Créez et tenez à jour la base des élèves (Nom, Prénom, classes
+                1AF à 6AF, 1AS à 4AS et 5D, coordonnées du parent). Effectuez le
+                suivi quotidien et générez vos rapports par classe et par élève.
               </p>
               <div className="text-xs text-slate-500 flex items-center gap-2">
                 <span>Base élèves centralisée</span>
@@ -275,7 +273,7 @@ export function LandingPortal({ onSignIn, authError }: LandingPortalProps) {
           </div>
         </section>
 
-        {/* Classes 1AF-6AF Strip */}
+        {/* Classes Strip */}
         <section
           id="classes"
           className="max-w-7xl mx-auto px-6 py-10 border-t border-slate-200"
@@ -283,16 +281,16 @@ export function LandingPortal({ onSignIn, authError }: LandingPortalProps) {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
               <h2 className="font-display text-xl font-semibold text-slate-900">
-                Niveaux de l'Année Fondamentale couverts
+                Niveaux scolaires couverts
               </h2>
               <p className="text-sm text-slate-600 mt-1">
-                Filtrage instantané et suivi quotidien structuré pour chacune
-                des six classes.
+                Filtrage instantané, suivi quotidien et rapports structurés pour
+                chacune des onze classes.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
             {CLASSES_LIST.map((classe) => (
               <div
                 key={classe}
@@ -302,7 +300,11 @@ export function LandingPortal({ onSignIn, authError }: LandingPortalProps) {
                   {classe}
                 </span>
                 <span className="text-xs text-slate-500 mt-2">
-                  {classe[0]}re–Année Fondamentale
+                  {classe.endsWith('AF')
+                    ? `${classe[0]}e Année Fond.`
+                    : classe.endsWith('AS')
+                      ? `${classe[0]}e Année Sec.`
+                      : 'Classe 5D'}
                 </span>
               </div>
             ))}
@@ -313,7 +315,7 @@ export function LandingPortal({ onSignIn, authError }: LandingPortalProps) {
       <footer className="bg-white border-t border-slate-200 py-6">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span>École Tarbiya Esselima · Registre des présences et suivi scolaire</span>
-          <span>Année scolaire en cours · Classes 1AF à 6AF</span>
+          <span>Année scolaire en cours · Classes 1AF–6AF, 1AS–4AS et 5D</span>
         </div>
       </footer>
     </div>

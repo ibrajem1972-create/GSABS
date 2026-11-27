@@ -85,7 +85,7 @@
         },
         "assignedClasses": {
           "type": "array",
-          "description": "Liste des classes assignées (max 6)."
+          "description": "Liste des classes assignées (max 11)."
         },
         "addedBy": {
           "type": "string",
@@ -144,7 +144,7 @@
     },
     "Eleve": {
       "title": "Eleve",
-      "description": "Fiche élève de l'école Tarbiya Esselima (Nom, Prénom, Classe 1AF-6AF et coordonnées parent).",
+      "description": "Fiche élève de l'école Tarbiya Esselima (Nom, Prénom, Classes 1AF-6AF, 1AS-4AS, 5D et coordonnées parent).",
       "type": "object",
       "properties": {
         "nom": {
@@ -159,7 +159,7 @@
         },
         "classe": {
           "type": "string",
-          "enum": ["1AF", "2AF", "3AF", "4AF", "5AF", "6AF"]
+          "enum": ["1AF", "2AF", "3AF", "4AF", "5AF", "6AF", "1AS", "2AS", "3AS", "4AS", "5D"]
         },
         "matricule": {
           "type": "string",
@@ -232,7 +232,7 @@
         },
         "classe": {
           "type": "string",
-          "enum": ["1AF", "2AF", "3AF", "4AF", "5AF", "6AF"]
+          "enum": ["1AF", "2AF", "3AF", "4AF", "5AF", "6AF", "1AS", "2AS", "3AS", "4AS", "5D"]
         },
         "parentEmail": {
           "type": "string",
@@ -329,7 +329,7 @@
     },
     "/eleves/{eleveId}": {
       "schema": { "$ref": "#/entities/Eleve" },
-      "description": "Registre des élèves de l'école Tarbiya Esselima (classes 1AF à 6AF)."
+      "description": "Registre des élèves de l'école Tarbiya Esselima (classes 1AF-6AF, 1AS-4AS et 5D)."
     },
     "/suivis/{suiviId}": {
       "schema": { "$ref": "#/entities/Suivi" },

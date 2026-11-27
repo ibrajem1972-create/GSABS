@@ -52,11 +52,11 @@ service cloud.firestore {
     }
 
     function isValidClasse(c) {
-      return c in ['1AF', '2AF', '3AF', '4AF', '5AF', '6AF'];
+      return c in ['1AF', '2AF', '3AF', '4AF', '5AF', '6AF', '1AS', '2AS', '3AS', '4AS', '5D'];
     }
 
     function isValidClassArray(arr) {
-      return arr is list && arr.size() <= 6 && (arr.size() == 0 || (arr[0] is string && isValidClasse(arr[0])));
+      return arr is list && arr.size() <= 11 && (arr.size() == 0 || (arr[0] is string && isValidClasse(arr[0])));
     }
 
     // 3. Entity Validation Blueprints

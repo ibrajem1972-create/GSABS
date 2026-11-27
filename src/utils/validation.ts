@@ -56,3 +56,55 @@ export function generateMatricule(classe: ClasseCode, indexHint: number): string
   const num = String(Math.max(1, indexHint)).padStart(3, '0');
   return `TE-${year}-${classe}-${num}`.slice(0, BLUEPRINT_LIMITS.MATRICULE_MAX);
 }
+
+const JUSTIF_PREFIX = 'Justificatif : ';
+const JUSTIF_SEPARATOR = ' · Justificatif : ';
+
+export function composeObservationAndJustificatif(
+  observation: string,
+  justifie: boolean,
+  justificatif: string
+): string {
+  const cleanObs = sanitizeText(observation, BLUEPRINT_LIMITS.MOTIF_MAX);
+  const cleanJustif = justifie
+    ? sanitizeText(justificatif, BLUEPRINT_LIMITS.MOTIF_MAX)
+    : '';
+
+  if (cleanObs && cleanJustif) {
+    return sanitizeText(
+      `${cleanObs}${JUSTIF_SEPARATOR}${cleanJustif}`,
+      BLUEPRINT_LIMITS.MOTIF_MAX
+    );
+  }
+  if (cleanJustif) {
+    return sanitizeText(
+      `${JUSTIF_PREFIX}${cleanJustif}`,
+      BLUEPRINT_LIMITS.MOTIF_MAX
+    );
+  }
+  return cleanObs;
+}
+
+export function parseObservationAndJustificatif(motif: string): {
+  observation: string;
+  justificatif: string;
+} {
+  const raw = (motif || '').trim();
+  if (!raw) {
+    return { observation: '', justificatif: '' };
+  }
+  const sepIndex = raw.indexOf(JUSTIF_SEPARATOR);
+  if (sepIndex !== -1) {
+    return {
+      observation: raw.slice(0, sepIndex).trim(),
+      justificatif: raw.slice(sepIndex + JUSTIF_SEPARATOR.length).trim(),
+    };
+  }
+  if (raw.startsWith(JUSTIF_PREFIX)) {
+    return {
+      observation: '',
+      justificatif: raw.slice(JUSTIF_PREFIX.length).trim(),
+    };
+  }
+  return { observation: raw, justificatif: '' };
+}
